@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تمرين الضغط</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --done: #10b981;
+      --track: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container { width: 100%; max-width: 480px; }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .goal-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .goal-control button {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      background: var(--track);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .goal-control input, .count-input {
+      border: 1.5px solid var(--track);
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+    .goal-control input { width: 70px; height: 36px; font-size: 1rem; }
+
+    .big-status {
+      text-align: center;
+      margin: 10px 0 14px;
+    }
+    .big-num { font-size: 2.2rem; font-weight: 800; color: var(--accent); }
+    .big-num.done { color: var(--done); }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .progress-fill.done { background: var(--done); }
+
+    .compare {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .counter-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .count-input {
+      width: 140px;
+      height: 54px;
+      font-size: 1.6rem;
+    }
+    .quick-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .quick-btns button {
+      border: none;
+      background: #eff6ff;
+      color: var(--accent);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .save-btn {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-btn.done { background: var(--done); }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .day-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .day-box.done {
+      background: #ecfdf5;
+      color: var(--done);
+      font-weight: 700;
+    }
+    .day-box.partial {
+      background: #eff6ff;
+      color: var(--accent);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="index.html" class="back-btn">→ الرئيسية</a>
+      <span class="sub" id="today-text"></span>
+    </div>
+
+    <!-- العنوان والإعدادات -->
+    <div class="panel">
+      <h1>الضغط</h1>
+      <div class="row">
+        <span class="sub">المطلوب اليوم</span>
+        <div class="goal-control">
+          <button id="goal-minus">-</button>
+          <input type="number" id="goal-input" min="1" value="110" />
+          <button id="goal-plus">+</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="sub">عدد أيام الخطة</span>
+        <div class="goal-control">
+          <button id="days-minus">-</button>
+          <input type="number" id="days-input" min="1" max="30" value="7" />
+          <button id="days-plus">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- التقدم والمتبقي -->
+    <div class="panel">
+      <div class="big-status">
+        <div class="big-num" id="remaining-text">متبقي 110</div>
+        <div class="sub" id="percent-text">0% مكتمل</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+      <div class="compare" id="compare-text">أمس: 0</div>
+    </div>
+
+    <!-- عداد اليوم -->
+    <div class="panel">
+      <div class="counter-box">
+        <span class="sub">كم أنجزت اليوم؟</span>
+        <input type="number" id="count-input" class="count-input" min="0" value="0" />
+        <div class="quick-btns">
+          <button onclick="addCount(5)">+5</button>
+          <button onclick="addCount(10)">+10</button>
+          <button onclick="addCount(20)">+20</button>
+          <button onclick="resetToday()">تصفير</button>
+        </div>
+        <button class="save-btn" id="done-btn" onclick="toggleDone()">حفظ / تم</button>
+      </div>
+    </div>
+
+    <!-- مربعات الأيام -->
+    <div class="panel">
+      <div class="sub">سجل الأيام</div>
+      <div class="days-grid" id="days-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const EXERCISE_ID = "pushups";
+    const STORAGE_KEY = `workout_${EXERCISE_ID}`;
+
+    function formatDate(date) {
+      return date.toISOString().slice(0, 10);
+    }
+
+    const today = new Date();
+    const todayKey = formatDate(today);
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+    const yesterdayKey = formatDate(yesterday);
+
+    document.getElementById("today-text").textContent = todayKey;
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      goal: 110,
+      totalDays: 7,
+      logs: {}
+    };
+
+    if (!state.logs[todayKey]) {
+      state.logs[todayKey] = { count: 0, done: false };
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      const todayLog = state.logs[todayKey];
+      const yesterdayLog = state.logs[yesterdayKey] || { count: 0 };
+      const goal = Math.max(1, state.goal);
+      const count = todayLog.count;
+      const remaining = Math.max(0, goal - count);
+      const percent = Math.min(100, Math.round((count / goal) * 100));
+      const isDone = todayLog.done || count >= goal;
+
+      document.getElementById("goal-input").value = goal;
+      document.getElementById("days-input").value = state.totalDays;
+      document.getElementById("count-input").value = count;
+
+      const remEl = document.getElementById("remaining-text");
+      remEl.textContent = isDone ? "✓ تم" : `متبقي ${remaining}`;
+      remEl.className = isDone ? "big-num done" : "big-num";
+
+      document.getElementById("percent-text").textContent = `${percent}% (${count} / ${goal})`;
+
+      const fillEl = document.getElementById("progress-fill");
+      fillEl.style.width = `${percent}%`;
+      fillEl.className = isDone ? "progress-fill done" : "progress-fill";
+
+      const diff = count - yesterdayLog.count;
+      const diffSymbol = diff > 0 ? `↑ +${diff}` : diff < 0 ? `↓ ${diff}` : "=";
+      document.getElementById("compare-text").textContent = `أمس: ${yesterdayLog.count}  ${diffSymbol}`;
+
+      const doneBtn = document.getElementById("done-btn");
+      doneBtn.textContent = isDone ? "✓ مكتمل لليوم" : "تم";
+      doneBtn.className = isDone ? "save-btn done" : "save-btn";
+
+      // رسم مربعات الأيام (الأيام الأخيرة حسب عدد الأيام المختار)
+      const grid = document.getElementById("days-grid");
+      grid.innerHTML = "";
+      for (let i = state.totalDays - 1; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = formatDate(d);
+        const log = state.logs[key];
+        const box = document.createElement("div");
+        box.className = "day-box";
+
+        if (log && (log.done || log.count >= goal)) {
+          box.classList.add("done");
+          box.innerHTML = `<div>${key.slice(5)}</div><div>✓</div>`;
+        } else if (log && log.count > 0) {
+          box.classList.add("partial");
+          box.innerHTML = `<div>${key.slice(5)}</div><div>${log.count}</div>`;
+        } else {
+          box.innerHTML = `<div>${key.slice(5)}</div><div>-</div>`;
+        }
+        grid.appendChild(box);
+      }
+    }
+
+    function addCount(n) {
+      state.logs[todayKey].count = Math.max(0, state.logs[todayKey].count + n);
+      if (state.logs[todayKey].count >= state.goal) state.logs[todayKey].done = true;
+      save();
+      render();
+    }
+
+    function resetToday() {
+      state.logs[todayKey].count = 0;
+      state.logs[todayKey].done = false;
+      save();
+      render();
+    }
+
+    function toggleDone() {
+      state.logs[todayKey].done = !state.logs[todayKey].done;
+      save();
+      render();
+    }
+
+    document.getElementById("count-input").addEventListener("input", (e) => {
+      const val = Math.max(0, parseInt(e.target.value) || 0);
+      state.logs[todayKey].count = val;
+      state.logs[todayKey].done = val >= state.goal;
+      save();
+      render();
+    });
+
+    document.getElementById("goal-input").addEventListener("change", (e) => {
+      state.goal = Math.max(1, parseInt(e.target.value) || 1);
+      save();
+      render();
+    });
+
+    document.getElementById("goal-minus").onclick = () => {
+      state.goal = Math.max(1, state.goal - 5);
+      save();
+      render();
+    };
+    document.getElementById("goal-plus").onclick = () => {
+      state.goal += 5;
+      save();
+      render();
+    };
+
+    document.getElementById("days-input").addEventListener("change", (e) => {
+      state.totalDays = Math.min(30, Math.max(1, parseInt(e.target.value) || 7));
+      save();
+      render();
+    });
+
+    document.getElementById("days-minus").onclick = () => {
+      state.totalDays = Math.max(1, state.totalDays - 1);
+      save();
+      render();
+    };
+    document.getElementById("days-plus").onclick = () => {
+      state.totalDays = Math.min(30, state.totalDays + 1);
+      save();
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
