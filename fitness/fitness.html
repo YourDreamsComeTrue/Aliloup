@@ -28,8 +28,7 @@
 
     .container { width: 100%; max-width: 500px; }
     header { margin-bottom: 20px; }
-    header h1 { margin: 0 0 4px; font-size: 1.5rem; }
-    header p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    header h1 { margin: 0; font-size: 1.5rem; }
 
     .list { display: flex; flex-direction: column; gap: 16px; }
 
@@ -44,21 +43,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .title-link {
       text-decoration: none;
       color: var(--text);
       font-size: 1.15rem;
       font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .title-link span.arrow {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 600;
     }
 
     .trend-badge {
@@ -79,7 +70,7 @@
       background: var(--track);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 8px;
+      margin-bottom: 14px;
     }
     .progress-fill {
       height: 100%;
@@ -89,28 +80,11 @@
     }
     .progress-fill.done { background: var(--done); }
 
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .days-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
     .circles-scroll {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 4px 2px 8px;
+      padding: 4px 2px 6px;
       scrollbar-width: thin;
     }
     .circle {
@@ -148,7 +122,6 @@
   <div class="container">
     <header>
       <h1>التمارين</h1>
-      <p id="today-label"></p>
     </header>
 
     <div class="list" id="exercises-list"></div>
@@ -166,9 +139,7 @@
       return `${y}-${m}-${d}`;
     }
 
-    const today = new Date();
-    const todayKey = formatDate(today);
-    document.getElementById("today-label").textContent = `اليوم: ${todayKey}`;
+    const todayKey = formatDate(new Date());
 
     function getExerciseData(id, defaultGoal, defaultDays) {
       const raw = localStorage.getItem(`workout_${id}`);
@@ -191,16 +162,15 @@
         .map(([, v]) => v.count);
 
       if (pastValues.length === 0) {
-        return { cls: "", text: "بداية", avg: null };
+        return { cls: "", text: "بداية" };
       }
 
-      const sum = pastValues.reduce((a, b) => a + b, 0);
-      const avg = Math.round(sum / pastValues.length);
+      const avg = Math.round(pastValues.reduce((a, b) => a + b, 0) / pastValues.length);
       const diff = currentCount - avg;
 
-      if (diff > 0) return { cls: "up", text: `↑ تقدم (+${diff})`, avg };
-      if (diff < 0) return { cls: "down", text: `↓ متراجع (${diff})`, avg };
-      return { cls: "same", text: `= ثابت`, avg };
+      if (diff > 0) return { cls: "up", text: "تقدم" };
+      if (diff < 0) return { cls: "down", text: "متراجع" };
+      return { cls: "same", text: "ثابت" };
     }
 
     const listEl = document.getElementById("exercises-list");
@@ -210,7 +180,6 @@
       const goal = Math.max(1, data.goal || ex.defaultGoal);
       const totalDays = Math.max(1, data.totalDays || ex.defaultDays);
 
-      // اليوم الافتراضي المعروض في الشريط العلوي
       let selectedIndex = totalDays - 1;
       for (let i = 0; i < totalDays; i++) {
         if (getDayKeyByOffset(data.startDate, i) === todayKey) {
@@ -227,36 +196,16 @@
         const log = data.logs[selectedKey] || { count: 0, done: false };
         const percent = Math.min(100, Math.round((log.count / goal) * 100));
         const isDone = log.done || log.count >= goal;
-        const remaining = Math.max(0, goal - log.count);
-
         const trend = getTrendVsPastAverage(data.logs, selectedKey, log.count);
-        const doneDaysCount = Object.values(data.logs).filter(
-          (l) => l && (l.done || l.count >= goal)
-        ).length;
-
-        const avgText = trend.avg !== null ? `المتوسط السابق: ${trend.avg}` : "لا توجد أيام سابقة";
 
         card.innerHTML = `
           <div class="card-top">
-            <a class="title-link" href="${ex.page}">
-              ${ex.name}
-              <span class="arrow">‹ دخول</span>
-            </a>
+            <a class="title-link" href="${ex.page}">${ex.name}</a>
             <span class="trend-badge ${trend.cls}">${trend.text}</span>
           </div>
 
           <div class="progress-bar">
             <div class="progress-fill ${isDone ? "done" : ""}" style="width: ${percent}%"></div>
-          </div>
-
-          <div class="meta">
-            <span>اليوم ${selectedIndex + 1} (${selectedKey}): <b>${log.count} / ${goal}</b></span>
-            <span>${isDone ? "✓ تم" : `متبقي ${remaining}`}</span>
-          </div>
-
-          <div class="days-header">
-            <span>الأيام: ${doneDaysCount} / ${totalDays} مكتملة</span>
-            <span>${avgText}</span>
           </div>
 
           <div class="circles-scroll" id="circles-${ex.id}"></div>
