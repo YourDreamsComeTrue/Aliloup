@@ -31,7 +31,7 @@
     .top-nav {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       margin-bottom: 16px;
     }
     .back-btn {
@@ -93,8 +93,7 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 8px 2px 6px;
-      margin-top: 8px;
+      padding: 4px 2px 6px;
       scrollbar-width: thin;
     }
     .day-card {
@@ -124,7 +123,28 @@
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
     }
 
-    .big-status { text-align: center; margin: 8px 0 12px; }
+    .counter-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .count-input { width: 150px; height: 54px; font-size: 1.6rem; }
+
+    .save-btn {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-btn.done { background: var(--done); }
+
+    .big-status { text-align: center; margin: 4px 0 12px; }
     .big-num { font-size: 2.1rem; font-weight: 800; color: var(--accent); }
     .big-num.done { color: var(--done); }
 
@@ -153,49 +173,12 @@
     .compare.up { color: var(--done); }
     .compare.same { color: var(--accent); }
     .compare.down { color: var(--down); }
-
-    .counter-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-    .count-input { width: 140px; height: 52px; font-size: 1.6rem; }
-    .quick-btns {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .quick-btns button {
-      border: none;
-      background: #eff6ff;
-      color: var(--accent);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .save-btn {
-      width: 100%;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .save-btn.done { background: var(--done); }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-nav">
-      <a href="fitness.html" class="back-btn">→ التمارين</a>
-      <span class="sub" id="selected-date-label"></span>
+      <a href="fitness.html" class="back-btn">→ العودة</a>
     </div>
 
     <!-- الإعدادات -->
@@ -221,35 +204,28 @@
 
     <!-- شريط الأيام الأفقي -->
     <div class="panel">
-      <div class="sub">اختر يوماً للتنقل والتعديل</div>
       <div class="days-scroll" id="days-scroll"></div>
     </div>
 
-    <!-- التقدم والمتوسط -->
-    <div class="panel">
-      <div class="big-status">
-        <div class="big-num" id="remaining-text">متبقي 110</div>
-        <div class="sub" id="percent-text">0% مكتمل</div>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
-      </div>
-      <div class="compare" id="compare-text">المتوسط السابق: —</div>
-    </div>
-
-    <!-- عداد اليوم المختار -->
+    <!-- خانة كم أنجزت اليوم -->
     <div class="panel">
       <div class="counter-box">
         <span class="sub" id="counter-title">كم أنجزت في هذا اليوم؟</span>
         <input type="number" id="count-input" class="count-input" min="0" value="0" />
-        <div class="quick-btns">
-          <button onclick="addCount(5)">+5</button>
-          <button onclick="addCount(10)">+10</button>
-          <button onclick="addCount(20)">+20</button>
-          <button onclick="resetSelected()">تصفير</button>
-        </div>
-        <button class="save-btn" id="done-btn" onclick="toggleDone()">تم</button>
+        <button class="save-btn" id="done-btn" onclick="submitDone()">تم</button>
       </div>
+    </div>
+
+    <!-- خانة التقدم (تُحسب وتُعرض بعد الضغط على تم) -->
+    <div class="panel" id="summary-panel">
+      <div class="big-status">
+        <div class="big-num" id="remaining-text">—</div>
+        <div class="sub" id="percent-text">بانتظار الضغط على تم</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+      <div class="compare" id="compare-text"></div>
     </div>
   </div>
 
@@ -302,11 +278,11 @@
 
     function getTrend(selectedKey, currentCount) {
       const pastValues = Object.entries(state.logs)
-        .filter(([k, v]) => k < selectedKey && v && v.count > 0)
+        .filter(([k, v]) => k < selectedKey && v && v.done && v.count > 0)
         .map(([, v]) => v.count);
 
       if (pastValues.length === 0) {
-        return { cls: "", text: "بداية — لا توجد أيام سابقة للمقارنة" };
+        return { cls: "", text: "بداية — لا توجد أيام سابقة مكتملة للمقارنة" };
       }
 
       const avg = Math.round(pastValues.reduce((a, b) => a + b, 0) / pastValues.length);
@@ -322,12 +298,8 @@
       const dayLog = ensureLog(selectedKey);
       const goal = Math.max(1, state.goal);
       const count = dayLog.count;
-      const remaining = Math.max(0, goal - count);
-      const percent = Math.min(100, Math.round((count / goal) * 100));
-      const isDone = dayLog.done || count >= goal;
+      const isSubmitted = Boolean(dayLog.done);
 
-      document.getElementById("selected-date-label").textContent =
-        `اليوم ${selectedIndex + 1} (${selectedKey})`;
       document.getElementById("counter-title").textContent =
         `كم أنجزت في اليوم ${selectedIndex + 1}؟`;
 
@@ -335,24 +307,38 @@
       document.getElementById("days-input").value = state.totalDays;
       document.getElementById("count-input").value = count;
 
-      const remEl = document.getElementById("remaining-text");
-      remEl.textContent = isDone ? "✓ تم" : `متبقي ${remaining}`;
-      remEl.className = isDone ? "big-num done" : "big-num";
-
-      document.getElementById("percent-text").textContent = `${percent}% (${count} / ${goal})`;
-
-      const fillEl = document.getElementById("progress-fill");
-      fillEl.style.width = `${percent}%`;
-      fillEl.className = isDone ? "progress-fill done" : "progress-fill";
-
-      const trend = getTrend(selectedKey, count);
-      const compEl = document.getElementById("compare-text");
-      compEl.textContent = trend.text;
-      compEl.className = `compare ${trend.cls}`;
-
       const doneBtn = document.getElementById("done-btn");
-      doneBtn.textContent = isDone ? "✓ مكتمل لهذا اليوم" : "تم";
-      doneBtn.className = isDone ? "save-btn done" : "save-btn";
+      doneBtn.textContent = isSubmitted ? "✓ تم — تحديث" : "تم";
+      doneBtn.className = isSubmitted ? "save-btn done" : "save-btn";
+
+      const remEl = document.getElementById("remaining-text");
+      const pctEl = document.getElementById("percent-text");
+      const fillEl = document.getElementById("progress-fill");
+      const compEl = document.getElementById("compare-text");
+
+      if (!isSubmitted) {
+        remEl.textContent = "—";
+        remEl.className = "big-num";
+        pctEl.textContent = "أدخل العدد ثم اضغط تم";
+        fillEl.style.width = "0%";
+        fillEl.className = "progress-fill";
+        compEl.textContent = "";
+        compEl.className = "compare";
+      } else {
+        const remaining = Math.max(0, goal - count);
+        const percent = Math.min(100, Math.round((count / goal) * 100));
+        const reachedGoal = count >= goal;
+
+        remEl.textContent = reachedGoal ? "✓ مكتمل" : `متبقي ${remaining}`;
+        remEl.className = reachedGoal ? "big-num done" : "big-num";
+        pctEl.textContent = `${percent}% (${count} / ${goal})`;
+        fillEl.style.width = `${percent}%`;
+        fillEl.className = reachedGoal ? "progress-fill done" : "progress-fill";
+
+        const trend = getTrend(selectedKey, count);
+        compEl.textContent = trend.text;
+        compEl.className = `compare ${trend.cls}`;
+      }
 
       // بناء شريط الأيام الأفقي
       const scrollEl = document.getElementById("days-scroll");
@@ -368,9 +354,9 @@
         btn.className = "day-card";
 
         let stateLabel = "—";
-        if (log && (log.done || log.count >= goal)) {
+        if (log && log.done) {
           btn.classList.add("done");
-          stateLabel = "✓ تم";
+          stateLabel = `✓ ${log.count}`;
         } else if (log && log.count > 0) {
           btn.classList.add("partial");
           stateLabel = log.count;
@@ -391,26 +377,12 @@
       }
     }
 
-    function addCount(n) {
+    function submitDone() {
       const key = getDayKey(selectedIndex);
       const log = ensureLog(key);
-      log.count = Math.max(0, log.count + n);
-      if (log.count >= state.goal) log.done = true;
-      save();
-      render();
-    }
-
-    function resetSelected() {
-      const key = getDayKey(selectedIndex);
-      state.logs[key] = { count: 0, done: false };
-      save();
-      render();
-    }
-
-    function toggleDone() {
-      const key = getDayKey(selectedIndex);
-      const log = ensureLog(key);
-      log.done = !log.done;
+      const val = Math.max(0, parseInt(document.getElementById("count-input").value) || 0);
+      log.count = val;
+      log.done = true;
       save();
       render();
     }
@@ -420,9 +392,7 @@
       const log = ensureLog(key);
       const val = Math.max(0, parseInt(e.target.value) || 0);
       log.count = val;
-      log.done = val >= state.goal;
       save();
-      render();
     });
 
     document.getElementById("goal-input").addEventListener("change", (e) => {
