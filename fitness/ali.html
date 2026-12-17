@@ -17,9 +17,12 @@
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
       background: var(--bg);
       color: #fff;
       display: flex;
@@ -29,7 +32,7 @@
     .home-screen {
       width: 100%;
       max-width: 500px;
-      min-height: 100vh;
+      height: 100dvh;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -42,8 +45,7 @@
     .top-bg {
       position: relative;
       width: 100%;
-      height: 58vh;
-      min-height: 300px;
+      flex: 1;
       overflow: hidden;
     }
     .top-bg img {
@@ -58,40 +60,19 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(15, 23, 42, 0.15) 0%,
-        rgba(15, 23, 42, 0.55) 65%,
+        rgba(15, 23, 42, 0.1) 0%,
+        rgba(15, 23, 42, 0.5) 68%,
         rgba(15, 23, 42, 1) 100%
       );
-    }
-
-    .top-bar {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      right: 16px;
-      z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .user-chip {
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #fff;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
     }
 
     /* أيقونة الدخول المستطيلة في الأسفل */
     .bottom-area {
       position: relative;
       z-index: 2;
-      padding: 0 18px 26px;
-      margin-top: -40px;
+      padding: 0 18px 24px;
+      margin-top: -28px;
+      flex-shrink: 0;
     }
 
     .enter-banner {
@@ -284,11 +265,6 @@
 <body>
   <div class="home-screen">
     <div class="top-bg">
-      <div class="top-bar">
-        <button type="button" class="user-chip" id="account-chip" onclick="openAuthModal()">
-          الحساب
-        </button>
-      </div>
       <img id="bg-img" alt="خلفية التمرين" />
     </div>
 
@@ -307,7 +283,7 @@
   <div class="auth-modal" id="auth-modal">
     <div class="auth-card">
       <div class="auth-top">
-        <h2 id="auth-title">تسجيل الدخول</h2>
+        <h2 id="auth-title">الحساب</h2>
         <button type="button" class="close-btn" onclick="closeAuthModal()">✕</button>
       </div>
 
@@ -371,12 +347,6 @@
       return raw ? JSON.parse(raw) : null;
     }
 
-    function updateChip() {
-      const acc = getAccount();
-      const chip = document.getElementById("account-chip");
-      chip.textContent = acc && acc.loggedIn ? (acc.name || acc.email) : "الحساب";
-    }
-
     function goToFitness() {
       window.location.href = FITNESS_URL;
     }
@@ -400,7 +370,7 @@
       if (acc && acc.loggedIn) {
         profileView.classList.add("active");
         formView.style.display = "none";
-        document.getElementById("auth-title").textContent = "حسابي";
+        document.getElementById("auth-title").textContent = "الحساب";
         document.getElementById("p-name").textContent = acc.name || "متدرب";
         document.getElementById("p-email").textContent = acc.email;
       } else {
@@ -422,7 +392,7 @@
       document.getElementById("tab-login").classList.toggle("active", !isReg);
       document.getElementById("tab-register").classList.toggle("active", isReg);
       document.getElementById("name-field").style.display = isReg ? "block" : "none";
-      document.getElementById("auth-title").textContent = isReg ? "إنشاء حساب" : "تسجيل الدخول";
+      document.getElementById("auth-title").textContent = isReg ? "إنشاء حساب" : "الحساب";
       document.getElementById("auth-submit-btn").textContent = isReg ? "إنشاء ودخول" : "دخول";
       document.getElementById("auth-error").textContent = "";
 
@@ -476,7 +446,6 @@
         localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accountData));
       }
 
-      updateChip();
       closeAuthModal();
       goToFitness();
     }
@@ -487,11 +456,8 @@
         existing.loggedIn = false;
         localStorage.setItem(ACCOUNT_KEY, JSON.stringify(existing));
       }
-      updateChip();
       closeAuthModal();
     }
-
-    updateChip();
   </script>
 </body>
 </html>
