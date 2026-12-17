@@ -289,12 +289,12 @@
           الحساب
         </button>
       </div>
-      <img src="fitness/assets/ali-pushups.jpg" alt="خلفية التمرين" />
+      <img id="bg-img" alt="خلفية التمرين" />
     </div>
 
     <div class="bottom-area">
       <button type="button" class="enter-banner" onclick="handleEnterClick()">
-        <img src="fitness/assets/ali-gold'sgym.jpg" alt="دخول" />
+        <img id="enter-img" alt="دخول" />
         <div class="enter-overlay">
           <span class="enter-label">دخول</span>
           <span class="enter-arrow">←</span>
@@ -358,8 +358,11 @@
   </div>
 
   <script>
+    document.getElementById("bg-img").src = encodeURI("assets/gold'sgym.jpg");
+    document.getElementById("enter-img").src = encodeURI("assets/ali-gold'sgym.jpg");
+
     const ACCOUNT_KEY = "fitness_user_account";
-    const FITNESS_URL = "fitness/fitness.html";
+    const FITNESS_URL = "fitness.html";
 
     let mode = "login";
 
