@@ -32,7 +32,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .back-btn {
       text-decoration: none;
@@ -43,6 +43,22 @@
       font-size: 0.9rem;
       font-weight: 600;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .hero-box {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+    .hero-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
     }
 
     .panel {
@@ -179,6 +195,11 @@
   <div class="container">
     <div class="top-nav">
       <a href="fitness.html" class="back-btn">→ العودة</a>
+    </div>
+
+    <!-- صورة التمرين أعلى الصفحة -->
+    <div class="hero-box">
+      <img src="assets/ali-pushups.jpg" alt="الضغط" class="hero-img" />
     </div>
 
     <!-- الإعدادات -->
