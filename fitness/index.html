@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الرئيسية</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --done: #10b981;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+    }
+
+    .home-screen {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+    }
+
+    /* الصورة العلوية في الخلفية */
+    .top-bg {
+      position: relative;
+      width: 100%;
+      height: 58vh;
+      min-height: 300px;
+      overflow: hidden;
+    }
+    .top-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .top-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 23, 42, 0.15) 0%,
+        rgba(15, 23, 42, 0.55) 65%,
+        rgba(15, 23, 42, 1) 100%
+      );
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .user-chip {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* أيقونة الدخول المستطيلة في الأسفل */
+    .bottom-area {
+      position: relative;
+      z-index: 2;
+      padding: 0 18px 26px;
+      margin-top: -40px;
+    }
+
+    .enter-banner {
+      width: 100%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 0;
+      background: #1e293b;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease;
+    }
+    .enter-banner:active { transform: scale(0.98); }
+
+    .enter-banner img {
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .enter-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.45) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+    .enter-label {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .enter-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    /* طبقة تسجيل الدخول / إنشاء الحساب */
+    .auth-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .auth-modal.open { display: flex; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+    }
+
+    .auth-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .auth-top h2 { margin: 0; font-size: 1.25rem; }
+    .close-btn {
+      border: none;
+      background: #f3f4f6;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .options-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .submit-auth {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    .profile-box {
+      display: none;
+      text-align: center;
+    }
+    .profile-box.active { display: block; }
+    .profile-name { font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; }
+    .profile-email { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+    .secondary-btn {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="home-screen">
+    <div class="top-bg">
+      <div class="top-bar">
+        <button type="button" class="user-chip" id="account-chip" onclick="openAuthModal()">
+          الحساب
+        </button>
+      </div>
+      <img src="fitness/assets/ali-pushups.jpg" alt="خلفية التمرين" />
+    </div>
+
+    <div class="bottom-area">
+      <button type="button" class="enter-banner" onclick="handleEnterClick()">
+        <img src="fitness/assets/ali-gold'sgym.jpg" alt="دخول" />
+        <div class="enter-overlay">
+          <span class="enter-label">دخول</span>
+          <span class="enter-arrow">←</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل الدخول / الحساب -->
+  <div class="auth-modal" id="auth-modal">
+    <div class="auth-card">
+      <div class="auth-top">
+        <h2 id="auth-title">تسجيل الدخول</h2>
+        <button type="button" class="close-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+
+      <!-- عرض بيانات الحساب الحالي إن وُجد -->
+      <div class="profile-box" id="profile-view">
+        <div class="profile-name" id="p-name"></div>
+        <div class="profile-email" id="p-email"></div>
+        <button type="button" class="submit-auth" onclick="goToFitness()">متابعة إلى التمارين</button>
+        <button type="button" class="secondary-btn" onclick="logoutAccount()">تسجيل الخروج</button>
+      </div>
+
+      <!-- نموذج الدخول / إنشاء حساب -->
+      <div id="form-view">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tab-login" onclick="switchTab('login')">دخول</button>
+          <button type="button" class="tab-btn" id="tab-register" onclick="switchTab('register')">حساب جديد</button>
+        </div>
+
+        <form id="auth-form" onsubmit="submitAuth(event)">
+          <div class="field" id="name-field" style="display: none;">
+            <label for="auth-name">الاسم</label>
+            <input type="text" id="auth-name" placeholder="اكتب اسمك" />
+          </div>
+
+          <div class="field">
+            <label for="auth-email">البريد الإلكتروني</label>
+            <input type="email" id="auth-email" placeholder="example@mail.com" required />
+          </div>
+
+          <div class="field">
+            <label for="auth-password">كلمة المرور</label>
+            <input type="password" id="auth-password" placeholder="••••••••" required />
+          </div>
+
+          <div class="options-row">
+            <label>
+              <input type="checkbox" id="remember-me" checked />
+              تذكرني على هذا الجهاز
+            </label>
+          </div>
+
+          <div class="error-msg" id="auth-error"></div>
+
+          <button type="submit" class="submit-auth" id="auth-submit-btn">دخول</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACCOUNT_KEY = "fitness_user_account";
+    const FITNESS_URL = "fitness/fitness.html";
+
+    let mode = "login";
+
+    function getAccount() {
+      const raw = localStorage.getItem(ACCOUNT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function updateChip() {
+      const acc = getAccount();
+      const chip = document.getElementById("account-chip");
+      chip.textContent = acc && acc.loggedIn ? (acc.name || acc.email) : "الحساب";
+    }
+
+    function goToFitness() {
+      window.location.href = FITNESS_URL;
+    }
+
+    function handleEnterClick() {
+      const acc = getAccount();
+      if (acc && acc.loggedIn) {
+        goToFitness();
+      } else {
+        openAuthModal(acc ? "login" : "register");
+      }
+    }
+
+    function openAuthModal(defaultMode) {
+      const acc = getAccount();
+      const modal = document.getElementById("auth-modal");
+      const profileView = document.getElementById("profile-view");
+      const formView = document.getElementById("form-view");
+      document.getElementById("auth-error").textContent = "";
+
+      if (acc && acc.loggedIn) {
+        profileView.classList.add("active");
+        formView.style.display = "none";
+        document.getElementById("auth-title").textContent = "حسابي";
+        document.getElementById("p-name").textContent = acc.name || "متدرب";
+        document.getElementById("p-email").textContent = acc.email;
+      } else {
+        profileView.classList.remove("active");
+        formView.style.display = "block";
+        switchTab(defaultMode || (acc ? "login" : "register"));
+      }
+
+      modal.classList.add("open");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.remove("open");
+    }
+
+    function switchTab(nextMode) {
+      mode = nextMode;
+      const isReg = mode === "register";
+      document.getElementById("tab-login").classList.toggle("active", !isReg);
+      document.getElementById("tab-register").classList.toggle("active", isReg);
+      document.getElementById("name-field").style.display = isReg ? "block" : "none";
+      document.getElementById("auth-title").textContent = isReg ? "إنشاء حساب" : "تسجيل الدخول";
+      document.getElementById("auth-submit-btn").textContent = isReg ? "إنشاء ودخول" : "دخول";
+      document.getElementById("auth-error").textContent = "";
+
+      const saved = getAccount();
+      if (saved && saved.email) {
+        document.getElementById("auth-email").value = saved.email;
+      }
+    }
+
+    function submitAuth(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("auth-error");
+      const nameVal = document.getElementById("auth-name").value.trim();
+      const emailVal = document.getElementById("auth-email").value.trim().toLowerCase();
+      const passVal = document.getElementById("auth-password").value;
+      const remember = document.getElementById("remember-me").checked;
+
+      if (!emailVal || !passVal) {
+        errEl.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور.";
+        return;
+      }
+
+      if (passVal.length < 4) {
+        errEl.textContent = "كلمة المرور يجب أن تكون 4 أحرف على الأقل.";
+        return;
+      }
+
+      const existing = getAccount();
+
+      if (mode === "login") {
+        if (existing && existing.email === emailVal && existing.password && existing.password !== passVal) {
+          errEl.textContent = "كلمة المرور غير صحيحة.";
+          return;
+        }
+        const accountData = {
+          name: (existing && existing.email === emailVal ? existing.name : "") || emailVal.split("@")[0],
+          email: emailVal,
+          password: passVal,
+          loggedIn: true,
+          remember
+        };
+        localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accountData));
+      } else {
+        const accountData = {
+          name: nameVal || emailVal.split("@")[0],
+          email: emailVal,
+          password: passVal,
+          loggedIn: true,
+          remember
+        };
+        localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accountData));
+      }
+
+      updateChip();
+      closeAuthModal();
+      goToFitness();
+    }
+
+    function logoutAccount() {
+      const existing = getAccount();
+      if (existing) {
+        existing.loggedIn = false;
+        localStorage.setItem(ACCOUNT_KEY, JSON.stringify(existing));
+      }
+      updateChip();
+      closeAuthModal();
+    }
+
+    updateChip();
+  </script>
+</body>
+</html>
