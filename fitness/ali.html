@@ -38,7 +38,7 @@
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+      background: var(--bg);
     }
 
     /* الصورة العلوية في الخلفية */
@@ -54,24 +54,13 @@
       object-fit: cover;
       display: block;
     }
-    .top-bg::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(15, 23, 42, 0.08) 0%,
-        rgba(15, 23, 42, 0.45) 70%,
-        rgba(15, 23, 42, 1) 100%
-      );
-    }
 
     /* أيقونة الدخول المستطيلة المضيئة في الأسفل */
     .bottom-area {
       position: relative;
       z-index: 2;
-      padding: 0 22px 26px;
-      margin-top: -28px;
+      padding: 12px 22px 26px;
+      background: var(--bg);
       flex-shrink: 0;
     }
 
@@ -348,7 +337,7 @@
       if (acc && acc.loggedIn) {
         profileView.classList.add("active");
         formView.style.display = "none";
-        document.getElementById("auth-title").textContent = "الحساب";
+        document.getElementById("auth-title").textContent = "حسابي";
         document.getElementById("p-name").textContent = acc.name || "متدرب";
         document.getElementById("p-email").textContent = acc.email;
       } else {
