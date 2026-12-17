@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تماريني</title>
+  <title>التمارين</title>
   <style>
     :root {
       --bg: #f6f8fa;
@@ -12,6 +12,7 @@
       --muted: #6b7280;
       --accent: #2563eb;
       --done: #10b981;
+      --down: #ef4444;
       --track: #e5e7eb;
     }
 
@@ -25,24 +26,19 @@
       justify-content: center;
     }
 
-    .container { width: 100%; max-width: 480px; }
-    header { margin-bottom: 24px; }
+    .container { width: 100%; max-width: 500px; }
+    header { margin-bottom: 20px; }
     header h1 { margin: 0 0 4px; font-size: 1.5rem; }
-    header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    header p { margin: 0; color: var(--muted); font-size: 0.88rem; }
 
-    .list { display: flex; flex-direction: column; gap: 14px; }
+    .list { display: flex; flex-direction: column; gap: 16px; }
 
     .card {
-      display: block;
-      text-decoration: none;
-      color: inherit;
       background: var(--card);
       padding: 18px;
-      border-radius: 16px;
+      border-radius: 18px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-      transition: transform 0.15s ease;
     }
-    .card:active { transform: scale(0.98); }
 
     .card-top {
       display: flex;
@@ -50,23 +46,36 @@
       align-items: center;
       margin-bottom: 12px;
     }
-    .title { font-size: 1.1rem; font-weight: 700; }
-    .badge {
-      font-size: 0.8rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #eff6ff;
-      color: var(--accent);
+    .title-link {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .title-link span.arrow {
+      font-size: 0.85rem;
+      color: var(--muted);
       font-weight: 600;
     }
-    .badge.done {
-      background: #ecfdf5;
-      color: var(--done);
+
+    .trend-badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: var(--muted);
     }
+    .trend-badge.up { background: #ecfdf5; color: var(--done); }
+    .trend-badge.same { background: #eff6ff; color: var(--accent); }
+    .trend-badge.down { background: #fef2f2; color: var(--down); }
 
     .progress-bar {
       width: 100%;
-      height: 8px;
+      height: 10px;
       background: var(--track);
       border-radius: 999px;
       overflow: hidden;
@@ -83,8 +92,55 @@
     .meta {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .days-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .circles-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+      scrollbar-width: thin;
+    }
+    .circle {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: var(--track);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .circle:active { transform: scale(0.92); }
+    .circle.done {
+      background: var(--done);
+      color: #ffffff;
+    }
+    .circle.partial {
+      background: #dbeafe;
+      color: var(--accent);
+    }
+    .circle.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px rgba(31, 41, 55, 0.12);
     }
   </style>
 </head>
@@ -103,44 +159,136 @@
       { id: "pushups", name: "الضغط", page: "pushups.html", defaultGoal: 110, defaultDays: 7 },
     ];
 
-    const todayKey = new Date().toISOString().slice(0, 10);
-    document.getElementById("today-label").textContent = `تاريخ اليوم: ${todayKey}`;
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    const today = new Date();
+    const todayKey = formatDate(today);
+    document.getElementById("today-label").textContent = `اليوم: ${todayKey}`;
 
     function getExerciseData(id, defaultGoal, defaultDays) {
       const raw = localStorage.getItem(`workout_${id}`);
-      if (!raw) return { goal: defaultGoal, totalDays: defaultDays, logs: {} };
-      return JSON.parse(raw);
+      if (!raw) return { goal: defaultGoal, totalDays: defaultDays, startDate: todayKey, logs: {} };
+      const parsed = JSON.parse(raw);
+      if (!parsed.startDate) parsed.startDate = todayKey;
+      return parsed;
+    }
+
+    function getDayKeyByOffset(startDateStr, offset) {
+      const [y, m, d] = startDateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + offset);
+      return formatDate(dt);
+    }
+
+    function getTrendVsPastAverage(logs, selectedKey, currentCount) {
+      const pastValues = Object.entries(logs)
+        .filter(([k, v]) => k < selectedKey && v && v.count > 0)
+        .map(([, v]) => v.count);
+
+      if (pastValues.length === 0) {
+        return { cls: "", text: "بداية", avg: null };
+      }
+
+      const sum = pastValues.reduce((a, b) => a + b, 0);
+      const avg = Math.round(sum / pastValues.length);
+      const diff = currentCount - avg;
+
+      if (diff > 0) return { cls: "up", text: `↑ تقدم (+${diff})`, avg };
+      if (diff < 0) return { cls: "down", text: `↓ متراجع (${diff})`, avg };
+      return { cls: "same", text: `= ثابت`, avg };
     }
 
     const listEl = document.getElementById("exercises-list");
 
     exercises.forEach((ex) => {
       const data = getExerciseData(ex.id, ex.defaultGoal, ex.defaultDays);
-      const todayLog = data.logs[todayKey] || { count: 0, done: false };
-      const goal = data.goal || ex.defaultGoal;
-      const percent = Math.min(100, Math.round((todayLog.count / goal) * 100));
-      const isDone = todayLog.done || todayLog.count >= goal;
+      const goal = Math.max(1, data.goal || ex.defaultGoal);
+      const totalDays = Math.max(1, data.totalDays || ex.defaultDays);
 
-      const card = document.createElement("a");
+      // اليوم الافتراضي المعروض في الشريط العلوي
+      let selectedIndex = totalDays - 1;
+      for (let i = 0; i < totalDays; i++) {
+        if (getDayKeyByOffset(data.startDate, i) === todayKey) {
+          selectedIndex = i;
+          break;
+        }
+      }
+
+      const card = document.createElement("div");
       card.className = "card";
-      card.href = ex.page;
 
-      card.innerHTML = `
-        <div class="card-top">
-          <span class="title">${ex.name}</span>
-          <span class="badge ${isDone ? "done" : ""}">
-            ${isDone ? "✓ تم" : `${percent}%`}
-          </span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill ${isDone ? "done" : ""}" style="width: ${percent}%"></div>
-        </div>
-        <div class="meta">
-          <span>اليوم: ${todayLog.count} / ${goal}</span>
-          <span>متبقي: ${Math.max(0, goal - todayLog.count)}</span>
-        </div>
-      `;
+      function renderCard() {
+        const selectedKey = getDayKeyByOffset(data.startDate, selectedIndex);
+        const log = data.logs[selectedKey] || { count: 0, done: false };
+        const percent = Math.min(100, Math.round((log.count / goal) * 100));
+        const isDone = log.done || log.count >= goal;
+        const remaining = Math.max(0, goal - log.count);
 
+        const trend = getTrendVsPastAverage(data.logs, selectedKey, log.count);
+        const doneDaysCount = Object.values(data.logs).filter(
+          (l) => l && (l.done || l.count >= goal)
+        ).length;
+
+        const avgText = trend.avg !== null ? `المتوسط السابق: ${trend.avg}` : "لا توجد أيام سابقة";
+
+        card.innerHTML = `
+          <div class="card-top">
+            <a class="title-link" href="${ex.page}">
+              ${ex.name}
+              <span class="arrow">‹ دخول</span>
+            </a>
+            <span class="trend-badge ${trend.cls}">${trend.text}</span>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill ${isDone ? "done" : ""}" style="width: ${percent}%"></div>
+          </div>
+
+          <div class="meta">
+            <span>اليوم ${selectedIndex + 1} (${selectedKey}): <b>${log.count} / ${goal}</b></span>
+            <span>${isDone ? "✓ تم" : `متبقي ${remaining}`}</span>
+          </div>
+
+          <div class="days-header">
+            <span>الأيام: ${doneDaysCount} / ${totalDays} مكتملة</span>
+            <span>${avgText}</span>
+          </div>
+
+          <div class="circles-scroll" id="circles-${ex.id}"></div>
+        `;
+
+        const circlesWrap = card.querySelector(`#circles-${ex.id}`);
+        for (let i = 0; i < totalDays; i++) {
+          const dayKey = getDayKeyByOffset(data.startDate, i);
+          const dLog = data.logs[dayKey];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "circle";
+          btn.textContent = i + 1;
+
+          if (dLog && (dLog.done || dLog.count >= goal)) {
+            btn.classList.add("done");
+          } else if (dLog && dLog.count > 0) {
+            btn.classList.add("partial");
+          }
+          if (i === selectedIndex) {
+            btn.classList.add("active");
+          }
+
+          btn.onclick = () => {
+            selectedIndex = i;
+            renderCard();
+          };
+          circlesWrap.appendChild(btn);
+        }
+      }
+
+      renderCard();
       listEl.appendChild(card);
     });
   </script>
