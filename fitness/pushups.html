@@ -185,11 +185,10 @@
 <body>
   <div class="container">
     <div class="top-nav">
-      <a href="index.html" class="back-btn">→ الرئيسية</a>
+      <a href="fitness.html" class="back-btn">→ التمارين</a>
       <span class="sub" id="today-text"></span>
     </div>
 
-    <!-- العنوان والإعدادات -->
     <div class="panel">
       <h1>الضغط</h1>
       <div class="row">
@@ -210,7 +209,6 @@
       </div>
     </div>
 
-    <!-- التقدم والمتبقي -->
     <div class="panel">
       <div class="big-status">
         <div class="big-num" id="remaining-text">متبقي 110</div>
@@ -222,7 +220,6 @@
       <div class="compare" id="compare-text">أمس: 0</div>
     </div>
 
-    <!-- عداد اليوم -->
     <div class="panel">
       <div class="counter-box">
         <span class="sub">كم أنجزت اليوم؟</span>
@@ -237,7 +234,6 @@
       </div>
     </div>
 
-    <!-- مربعات الأيام -->
     <div class="panel">
       <div class="sub">سجل الأيام</div>
       <div class="days-grid" id="days-grid"></div>
@@ -305,7 +301,6 @@
       doneBtn.textContent = isDone ? "✓ مكتمل لليوم" : "تم";
       doneBtn.className = isDone ? "save-btn done" : "save-btn";
 
-      // رسم مربعات الأيام (الأيام الأخيرة حسب عدد الأيام المختار)
       const grid = document.getElementById("days-grid");
       grid.innerHTML = "";
       for (let i = state.totalDays - 1; i >= 0; i--) {
