@@ -12,6 +12,7 @@
       --text: #f5c542;
       --gold: #f5c542;
       --border: rgba(245, 197, 66, 0.28);
+      --locked: #6b7280;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -105,13 +106,17 @@
       color: var(--gold);
     }
 
-    .programs-grid {
+    .programs-grid,
+    .view-section {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .prog-card {
+    .hidden { display: none !important; }
+
+    .prog-card,
+    .choice-card {
       width: 100%;
       border: 1.5px solid var(--border);
       background: var(--card);
@@ -125,30 +130,45 @@
       text-align: right;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
-    .prog-card:active { transform: scale(0.98); }
-    .prog-card:hover { border-color: var(--gold); }
-    .prog-title { font-size: 1.15rem; font-weight: 800; color: var(--gold); }
-
-    /* عرض تفاصيل البرنامج المختار */
-    .detail-view { display: none; flex-direction: column; gap: 12px; }
-    .detail-view.active { display: flex; }
-
-    .choice-card {
-      border: 1.5px solid var(--border);
-      background: var(--card);
-      color: var(--gold);
-      border-radius: 18px;
-      padding: 20px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      cursor: pointer;
-      text-align: right;
-      transition: border-color 0.15s ease, transform 0.12s ease;
-    }
+    .prog-card:active,
     .choice-card:active { transform: scale(0.98); }
+    .prog-card:hover,
     .choice-card:hover { border-color: var(--gold); }
+
+    .prog-card.locked {
+      opacity: 0.72;
+      border-color: rgba(156, 163, 175, 0.28);
+    }
+
+    .prog-title { font-size: 1.15rem; font-weight: 800; color: var(--gold); }
     .choice-title { font-size: 1.1rem; font-weight: 800; color: var(--gold); }
+
+    /* رسالة تنبيه أنيقة */
+    .notice-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #05070c;
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      width: calc(100% - 36px);
+      max-width: 420px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+    .notice-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -159,9 +179,9 @@
     </header>
 
     <main class="content">
-      <!-- شاشة قائمة البرامج -->
-      <section id="list-view">
-        <div class="nav-row" style="margin-bottom: 12px;">
+      <!-- 1. شاشة قائمة البرامج -->
+      <section id="list-view" class="view-section">
+        <div class="nav-row">
           <h1 class="page-title">البرامج</h1>
           <a href="ali.html" class="back-circle" aria-label="العودة إلى الرئيسية">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -175,21 +195,45 @@
             <span class="prog-title">برنامج 1</span>
           </button>
 
-          <button type="button" class="prog-card" onclick="openProgram(2)">
+          <button type="button" class="prog-card locked" onclick="openProgram(2)">
             <span class="prog-title">برنامج 2</span>
           </button>
 
-          <button type="button" class="prog-card" onclick="openProgram(3)">
+          <button type="button" class="prog-card locked" onclick="openProgram(3)">
             <span class="prog-title">برنامج 3</span>
           </button>
         </div>
       </section>
 
-      <!-- شاشة داخل البرنامج المختار -->
-      <section class="detail-view" id="detail-view">
+      <!-- 2. شاشة أشهر البرنامج 1 -->
+      <section id="months-view" class="view-section hidden">
         <div class="nav-row">
-          <h2 class="page-title" id="selected-program-title">برنامج 1</h2>
+          <h2 class="page-title">برنامج 1</h2>
           <button type="button" class="back-circle" onclick="backToPrograms()" aria-label="العودة إلى البرامج">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="15 6 9 12 15 18"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="prog-card" onclick="openMonth(1)">
+          <span class="prog-title">الشهر 1</span>
+        </button>
+
+        <button type="button" class="prog-card locked" onclick="openMonth(2)">
+          <span class="prog-title">الشهر 2</span>
+        </button>
+
+        <button type="button" class="prog-card locked" onclick="openMonth(3)">
+          <span class="prog-title">الشهر 3</span>
+        </button>
+      </section>
+
+      <!-- 3. شاشة داخل الشهر 1 -->
+      <section id="detail-view" class="view-section hidden">
+        <div class="nav-row">
+          <h2 class="page-title">برنامج 1 — الشهر 1</h2>
+          <button type="button" class="back-circle" onclick="backToMonths()" aria-label="العودة إلى الأشهر">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <polyline points="15 6 9 12 15 18"></polyline>
             </svg>
@@ -207,33 +251,57 @@
     </main>
   </div>
 
-  <script>
-    const PROGRAMS_NAMES = {
-      1: "برنامج 1",
-      2: "برنامج 2",
-      3: "برنامج 3"
-    };
+  <div class="notice-toast" id="notice-toast" role="status" aria-live="polite"></div>
 
-    let activeProgramId = 1;
+  <script>
+    let toastTimer = null;
+
+    function showNotice(message) {
+      const toast = document.getElementById("notice-toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2600);
+    }
 
     function openProgram(id) {
-      activeProgramId = id;
-      document.getElementById("selected-program-title").textContent = PROGRAMS_NAMES[id] || `برنامج ${id}`;
-      document.getElementById("list-view").style.display = "none";
-      document.getElementById("detail-view").classList.add("active");
+      if (id === 1) {
+        document.getElementById("list-view").classList.add("hidden");
+        document.getElementById("months-view").classList.remove("hidden");
+      } else {
+        showNotice("لست مشتركا في هذا البرنامج بعد");
+      }
     }
 
     function backToPrograms() {
-      document.getElementById("detail-view").classList.remove("active");
-      document.getElementById("list-view").style.display = "block";
+      document.getElementById("months-view").classList.add("hidden");
+      document.getElementById("list-view").classList.remove("hidden");
+    }
+
+    function openMonth(month) {
+      if (month === 1) {
+        document.getElementById("months-view").classList.add("hidden");
+        document.getElementById("detail-view").classList.remove("hidden");
+      } else if (month === 2) {
+        showNotice("لم يفتح الشهر الثاني بعد");
+      } else if (month === 3) {
+        showNotice("لم يفتح الشهر الثالث بعد");
+      }
+    }
+
+    function backToMonths() {
+      document.getElementById("detail-view").classList.add("hidden");
+      document.getElementById("months-view").classList.remove("hidden");
     }
 
     function openNutritionProgram() {
-      window.location.href = `nutrition.html?prog=${activeProgramId}`;
+      window.location.href = "nutrition.html?prog=1&month=1";
     }
 
     function openSportsProgram() {
-      window.location.href = `fitness.html?prog=${activeProgramId}`;
+      window.location.href = "fitness.html?prog=1&month=1";
     }
   </script>
 </body>
