@@ -141,6 +141,16 @@
       padding-bottom: 8px;
     }
 
+    .meal-note {
+      background: rgba(245, 197, 66, 0.08);
+      border-right: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: var(--gold);
+      line-height: 1.5;
+    }
+
     .food-block {
       background: rgba(5, 7, 12, 0.55);
       border: 1px solid rgba(245, 197, 66, 0.14);
@@ -258,11 +268,11 @@
         {
           id: "m2",
           title: "الوجبة 2: الغداء",
+          note: "ملاحظة: طريقة التحضير اختياري ابدعي في اكلك الصحي",
           items: [
             { id: "m2_escalope", text: "200 غ اسكالوب", days: 30 },
             { id: "m2_rice", text: "50 غ ارز", days: 30 },
-            { id: "m2_veggies", text: "100 غ خضار", days: 30 },
-            { id: "m2_prep", text: "(طريقة التحضير اختياري ابدعي في اكلك الصحي)", days: 30 }
+            { id: "m2_veggies", text: "100 غ خضار", days: 30 }
           ]
         },
         {
@@ -366,6 +376,13 @@
         meal.items.forEach(item => {
           sec.appendChild(createTrackBlock(item));
         });
+
+        if (meal.note) {
+          const noteEl = document.createElement("div");
+          noteEl.className = "meal-note";
+          noteEl.textContent = meal.note;
+          sec.appendChild(noteEl);
+        }
 
         container.appendChild(sec);
       });
