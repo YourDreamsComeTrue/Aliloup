@@ -291,7 +291,7 @@
       <div class="profile-box" id="profile-view">
         <div class="profile-name" id="p-name"></div>
         <div class="profile-email" id="p-email"></div>
-        <button type="button" class="submit-auth" onclick="goToFitness()">متابعة إلى التمارين</button>
+        <button type="button" class="submit-auth" onclick="goToProgrammes()">متابعة إلى البرامج</button>
         <button type="button" class="secondary-btn" onclick="logoutAccount()">تسجيل الخروج</button>
       </div>
 
@@ -338,7 +338,7 @@
     document.getElementById("enter-img").src = encodeURI("assets/coach-ali.jpg");
 
     const ACCOUNT_KEY = "fitness_user_account";
-    const FITNESS_URL = "fitness.html";
+    const PROGRAMMES_URL = "programmes.html";
 
     let mode = "login";
 
@@ -347,14 +347,14 @@
       return raw ? JSON.parse(raw) : null;
     }
 
-    function goToFitness() {
-      window.location.href = FITNESS_URL;
+    function goToProgrammes() {
+      window.location.href = PROGRAMMES_URL;
     }
 
     function handleEnterClick() {
       const acc = getAccount();
       if (acc && acc.loggedIn) {
-        goToFitness();
+        goToProgrammes();
       } else {
         openAuthModal(acc ? "login" : "register");
       }
@@ -447,7 +447,7 @@
       }
 
       closeAuthModal();
-      goToFitness();
+      goToProgrammes();
     }
 
     function logoutAccount() {
