@@ -163,6 +163,7 @@
       font-size: 0.95rem;
       font-weight: 700;
       color: var(--gold);
+      line-height: 1.4;
     }
 
     .food-count {
@@ -175,8 +176,8 @@
       flex-shrink: 0;
     }
 
-    /* شريط 30 يوماً أفقي تحت كل طعام */
-    .days-30-scroll {
+    /* شريط الأيام الأفقي تحت كل عنصر */
+    .days-scroll {
       display: flex;
       gap: 6px;
       overflow-x: auto;
@@ -206,28 +207,6 @@
       border-color: var(--done);
       color: #6ee7b7;
     }
-
-    .note-box {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      text-align: center;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--gold);
-      line-height: 1.6;
-    }
-
-    .supplements-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-align: center;
-      font-size: 0.92rem;
-      color: var(--gold);
-      line-height: 1.6;
-    }
   </style>
 </head>
 <body>
@@ -244,30 +223,25 @@
           </svg>
         </a>
 
-        <div class="stats-box" id="stats-box">
-          <div>الوزن: 64.5 كغ</div>
-          <div>الطول: 151 سم</div>
-        </div>
+        <div class="stats-box" id="stats-box"></div>
       </div>
 
       <h1 class="page-title">البرنامج الغذائي</h1>
-      <div class="prog-badge" id="prog-badge">برنامج 1 • 30 يوماً</div>
+      <div class="prog-badge" id="prog-badge"></div>
 
       <div id="meals-container"></div>
 
-      <div class="note-box" id="oil-note">
-        يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم
-      </div>
+      <section class="meal-section" id="oil-section"></section>
 
       <section class="meal-section">
         <h2 class="meal-title" style="text-align:center;">المكملات الغذائية والفيتامينات المطلوب تناولها :</h2>
-        <div class="supplements-list" id="supplements-list"></div>
+        <div id="supplements-container" style="display:flex; flex-direction:column; gap:10px;"></div>
       </section>
     </main>
   </div>
 
   <script>
-    const TOTAL_DAYS = 30;
+    const DEFAULT_DAYS = 30;
     const params = new URLSearchParams(window.location.search);
     const progId = ["1", "2", "3"].includes(params.get("prog")) ? params.get("prog") : "1";
 
@@ -280,45 +254,49 @@
             id: "m1",
             title: "الوجبة 1: الفطور",
             items: [
-              { id: "m1_eggs", text: "3 بيض مسلوق" },
-              { id: "m1_toast", text: "قطعة توست القمح الكامل" },
-              { id: "m1_cucumber", text: "نصف حبة خيار" },
-              { id: "m1_cheese", text: "قطعة صغيرة من الجبن الطبيعي" }
+              { id: "m1_eggs", text: "3 بيض مسلوق", days: 30 },
+              { id: "m1_toast", text: "قطعة توست القمح الكامل", days: 30 },
+              { id: "m1_cucumber", text: "نصف حبة خيار", days: 30 },
+              { id: "m1_cheese", text: "قطعة صغيرة من الجبن الطبيعي", days: 30 }
             ]
           },
           {
             id: "m2",
             title: "الوجبة 2: الغداء",
             items: [
-              { id: "m2_escalope", text: "200 غ اسكالوب" },
-              { id: "m2_rice", text: "50 غ ارز" },
-              { id: "m2_veggies", text: "100 غ خضار" },
-              { id: "m2_prep", text: "(طريقة التحضير اختياري ابدعي في اكلك الصحي)" }
+              { id: "m2_escalope", text: "200 غ اسكالوب", days: 30 },
+              { id: "m2_rice", text: "50 غ ارز", days: 30 },
+              { id: "m2_veggies", text: "100 غ خضار", days: 30 },
+              { id: "m2_prep", text: "(طريقة التحضير اختياري ابدعي في اكلك الصحي)", days: 30 }
             ]
           },
           {
             id: "m3",
             title: "الوجبة 3: سناك",
             items: [
-              { id: "m3_fruit", text: "1 فاكهة موسمية" }
+              { id: "m3_fruit", text: "1 فاكهة موسمية", days: 30 }
             ]
           },
           {
             id: "m4",
             title: "الوجبة 4: العشاء",
             items: [
-              { id: "m4_potato", text: "200 غ بطاطا" },
-              { id: "m4_meat", text: "150 غ لحم" },
-              { id: "m4_salad", text: "100 غ سلطة" }
+              { id: "m4_potato", text: "200 غ بطاطا", days: 30 },
+              { id: "m4_meat", text: "150 غ لحم", days: 30 },
+              { id: "m4_salad", text: "100 غ سلطة", days: 30 }
             ]
           }
         ],
-        oilNote: "يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم",
+        oilItem: {
+          id: "oil_daily",
+          text: "يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم",
+          days: 30
+        },
         supplements: [
-          "صباح فيتامين س + ف دال",
-          "حبة او سكوب الكارنتين قبل الحصة التدريبية",
-          "بعد وجبة الغداء حبة من اوميغا 3",
-          "في المساء حبة من الماغنسيوم + زنك"
+          { id: "sup_vitcd", text: "صباح فيتامين س + ف دال", days: 30 },
+          { id: "sup_carnitine", text: "حبة او سكوب الكارنتين قبل الحصة التدريبية", days: 8 },
+          { id: "sup_omega3", text: "بعد وجبة الغداء حبة من اوميغا 3", days: 30 },
+          { id: "sup_mag_zinc", text: "في المساء حبة من الماغنسيوم + زنك", days: 30 }
         ]
       },
       "2": {
@@ -329,42 +307,47 @@
             id: "m1",
             title: "الوجبة 1: الفطور",
             items: [
-              { id: "m1_eggs", text: "4 بيض مسلوق" },
-              { id: "m1_oats", text: "60 غ شوفان" },
-              { id: "m1_fruit", text: "حبة فاكهة" }
+              { id: "m1_eggs", text: "4 بيض مسلوق", days: 30 },
+              { id: "m1_oats", text: "60 غ شوفان", days: 30 },
+              { id: "m1_fruit", text: "حبة فاكهة", days: 30 }
             ]
           },
           {
             id: "m2",
             title: "الوجبة 2: الغداء",
             items: [
-              { id: "m2_chicken", text: "220 غ صدر دجاج" },
-              { id: "m2_rice", text: "100 غ ارز" },
-              { id: "m2_veggies", text: "120 غ خضار" }
+              { id: "m2_chicken", text: "220 غ صدر دجاج", days: 30 },
+              { id: "m2_rice", text: "100 غ ارز", days: 30 },
+              { id: "m2_veggies", text: "120 غ خضار", days: 30 }
             ]
           },
           {
             id: "m3",
             title: "الوجبة 3: سناك",
             items: [
-              { id: "m3_yogurt", text: "علبة زبادي طبيعي + مكسرات" }
+              { id: "m3_yogurt", text: "علبة زبادي طبيعي + مكسرات", days: 30 }
             ]
           },
           {
             id: "m4",
             title: "الوجبة 4: العشاء",
             items: [
-              { id: "m4_fish", text: "200 غ سمك أو لحم" },
-              { id: "m4_potato", text: "180 غ بطاطا" },
-              { id: "m4_salad", text: "سلطة ورقية" }
+              { id: "m4_fish", text: "200 غ سمك أو لحم", days: 30 },
+              { id: "m4_potato", text: "180 غ بطاطا", days: 30 },
+              { id: "m4_salad", text: "سلطة ورقية", days: 30 }
             ]
           }
         ],
-        oilNote: "يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم",
+        oilItem: {
+          id: "oil_daily",
+          text: "يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم",
+          days: 30
+        },
         supplements: [
-          "صباح فيتامين س + ف دال",
-          "بعد وجبة الغداء حبة من اوميغا 3",
-          "في المساء حبة من الماغنسيوم + زنك"
+          { id: "sup_vitcd", text: "صباح فيتامين س + ف دال", days: 30 },
+          { id: "sup_carnitine", text: "حبة او سكوب الكارنتين قبل الحصة التدريبية", days: 8 },
+          { id: "sup_omega3", text: "بعد وجبة الغداء حبة من اوميغا 3", days: 30 },
+          { id: "sup_mag_zinc", text: "في المساء حبة من الماغنسيوم + زنك", days: 30 }
         ]
       },
       "3": {
@@ -375,39 +358,44 @@
             id: "m1",
             title: "الوجبة 1: الفطور",
             items: [
-              { id: "m1_eggs", text: "4 بيض + بياض بيضة" },
-              { id: "m1_toast", text: "قطعتان توست قمح كامل" }
+              { id: "m1_eggs", text: "4 بيض + بياض بيضة", days: 30 },
+              { id: "m1_toast", text: "قطعتان توست قمح كامل", days: 30 }
             ]
           },
           {
             id: "m2",
             title: "الوجبة 2: الغداء",
             items: [
-              { id: "m2_meat", text: "250 غ لحم أو دجاج" },
-              { id: "m2_rice", text: "120 غ ارز" },
-              { id: "m2_veggies", text: "150 غ خضار" }
+              { id: "m2_meat", text: "250 غ لحم أو دجاج", days: 30 },
+              { id: "m2_rice", text: "120 غ ارز", days: 30 },
+              { id: "m2_veggies", text: "150 غ خضار", days: 30 }
             ]
           },
           {
             id: "m3",
             title: "الوجبة 3: سناك",
             items: [
-              { id: "m3_fruit", text: "فاكهة موسمية + حفنة لوز" }
+              { id: "m3_fruit", text: "فاكهة موسمية + حفنة لوز", days: 30 }
             ]
           },
           {
             id: "m4",
             title: "الوجبة 4: العشاء",
             items: [
-              { id: "m4_dinner", text: "200 غ بطاطا + 180 غ بروتين + سلطة" }
+              { id: "m4_dinner", text: "200 غ بطاطا + 180 غ بروتين + سلطة", days: 30 }
             ]
           }
         ],
-        oilNote: "يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم",
+        oilItem: {
+          id: "oil_daily",
+          text: "يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم",
+          days: 30
+        },
         supplements: [
-          "صباح فيتامين س + ف دال",
-          "بعد وجبة الغداء حبة من اوميغا 3",
-          "في المساء حبة من الماغنسيوم + زنك"
+          { id: "sup_vitcd", text: "صباح فيتامين س + ف دال", days: 30 },
+          { id: "sup_carnitine", text: "حبة او سكوب الكارنتين قبل الحصة التدريبية", days: 8 },
+          { id: "sup_omega3", text: "بعد وجبة الغداء حبة من اوميغا 3", days: 30 },
+          { id: "sup_mag_zinc", text: "في المساء حبة من الماغنسيوم + زنك", days: 30 }
         ]
       }
     };
@@ -431,12 +419,43 @@
       render();
     }
 
+    function createTrackBlock(item) {
+      const totalDays = item.days || DEFAULT_DAYS;
+      const days = Array.isArray(eatenState[item.id]) ? eatenState[item.id] : [];
+
+      const block = document.createElement("div");
+      block.className = "food-block";
+
+      const header = document.createElement("div");
+      header.className = "food-header";
+      header.innerHTML = `
+        <span class="food-name">• ${item.text}</span>
+        <span class="food-count">${days.length} / ${totalDays}</span>
+      `;
+      block.appendChild(header);
+
+      const scroll = document.createElement("div");
+      scroll.className = "days-scroll";
+
+      for (let d = 1; d <= totalDays; d++) {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        const isEaten = days.includes(d);
+        pill.className = isEaten ? "day-pill eaten" : "day-pill";
+        pill.textContent = isEaten ? "✓" : String(d);
+        pill.title = `اليوم ${d}`;
+        pill.onclick = () => toggleDay(item.id, d);
+        scroll.appendChild(pill);
+      }
+
+      block.appendChild(scroll);
+      return block;
+    }
+
     function render() {
       const plan = PLANS[progId];
       document.getElementById("prog-badge").textContent = `${plan.label} • 30 يوماً`;
       document.getElementById("stats-box").innerHTML = plan.stats.map(s => `<div>${s}</div>`).join("");
-      document.getElementById("oil-note").textContent = plan.oilNote;
-      document.getElementById("supplements-list").innerHTML = plan.supplements.map(s => `<div>${s}</div>`).join("");
 
       const container = document.getElementById("meals-container");
       container.innerHTML = "";
@@ -451,38 +470,20 @@
         sec.appendChild(h2);
 
         meal.items.forEach(item => {
-          const days = Array.isArray(eatenState[item.id]) ? eatenState[item.id] : [];
-
-          const block = document.createElement("div");
-          block.className = "food-block";
-
-          const header = document.createElement("div");
-          header.className = "food-header";
-          header.innerHTML = `
-            <span class="food-name">• ${item.text}</span>
-            <span class="food-count">${days.length} / ${TOTAL_DAYS}</span>
-          `;
-          block.appendChild(header);
-
-          const scroll = document.createElement("div");
-          scroll.className = "days-30-scroll";
-
-          for (let d = 1; d <= TOTAL_DAYS; d++) {
-            const pill = document.createElement("button");
-            pill.type = "button";
-            const isEaten = days.includes(d);
-            pill.className = isEaten ? "day-pill eaten" : "day-pill";
-            pill.textContent = isEaten ? "✓" : String(d);
-            pill.title = `اليوم ${d}`;
-            pill.onclick = () => toggleDay(item.id, d);
-            scroll.appendChild(pill);
-          }
-
-          block.appendChild(scroll);
-          sec.appendChild(block);
+          sec.appendChild(createTrackBlock(item));
         });
 
         container.appendChild(sec);
+      });
+
+      const oilSection = document.getElementById("oil-section");
+      oilSection.innerHTML = "";
+      oilSection.appendChild(createTrackBlock(plan.oilItem));
+
+      const supContainer = document.getElementById("supplements-container");
+      supContainer.innerHTML = "";
+      plan.supplements.forEach(item => {
+        supContainer.appendChild(createTrackBlock(item));
       });
     }
 
