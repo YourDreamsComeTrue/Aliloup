@@ -41,35 +41,61 @@
       background: var(--bg);
     }
 
-    /* الصورة العلوية في الخلفية */
+    /* الصورة العلوية في الخلفية - تظهر كاملة بالعرض دون قص الذراعين */
     .top-bg {
       position: relative;
       width: 100%;
       flex: 1;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0f1c;
     }
+
+    /* خلفية مموهة خفيفة لنفس الصورة لملء الفراغ العمودي بأناقة */
+    .top-bg::before {
+      content: "";
+      position: absolute;
+      inset: -20px;
+      background-image: var(--bg-url);
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px) brightness(0.45);
+      z-index: 0;
+    }
+
     .top-bg img {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center;
       display: block;
     }
 
-    /* أيقونة الدخول المستطيلة المضيئة في الأسفل */
+    /* أيقونة الدخول المستطيلة في الوسط تماماً */
     .bottom-area {
       position: relative;
       z-index: 2;
-      padding: 12px 22px 26px;
+      width: 100%;
+      padding: 14px 20px 26px;
       background: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
       flex-shrink: 0;
     }
 
     .enter-banner {
       width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
       border: 2px solid rgba(245, 197, 66, 0.85);
       border-radius: 22px;
       padding: 0;
-      background: #1e293b;
+      background: #0b0f19;
       overflow: hidden;
       cursor: pointer;
       display: block;
@@ -88,10 +114,13 @@
 
     .enter-banner img {
       width: 100%;
-      height: 118px;
-      object-fit: cover;
+      height: auto;
+      max-height: 128px;
+      object-fit: contain;
+      object-position: center;
       display: block;
-      filter: brightness(1.08) contrast(1.05);
+      margin: 0 auto;
+      filter: brightness(1.06) contrast(1.04);
     }
 
     /* طبقة تسجيل الدخول / إنشاء الحساب */
@@ -235,7 +264,7 @@
 </head>
 <body>
   <div class="home-screen">
-    <div class="top-bg">
+    <div class="top-bg" id="top-bg">
       <img id="bg-img" alt="خلفية التمرين" />
     </div>
 
@@ -301,7 +330,9 @@
   </div>
 
   <script>
-    document.getElementById("bg-img").src = encodeURI("assets/ali.jpg");
+    const bgSrc = encodeURI("assets/ali.jpg");
+    document.getElementById("bg-img").src = bgSrc;
+    document.getElementById("top-bg").style.setProperty("--bg-url", `url("${bgSrc}")`);
     document.getElementById("enter-img").src = encodeURI("assets/coach-ali.jpg");
 
     const ACCOUNT_KEY = "fitness_user_account";
