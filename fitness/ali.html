@@ -6,7 +6,7 @@
   <title>الرئيسية</title>
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #05070c;
       --card: #ffffff;
       --text: #1f2937;
       --muted: #6b7280;
@@ -41,7 +41,7 @@
       background: var(--bg);
     }
 
-    /* الصورة العلوية في الخلفية - تظهر كاملة بالعرض دون قص الذراعين */
+    /* الصورة العلوية في الخلفية مع تضبيب أسود ناعم */
     .top-bg {
       position: relative;
       width: 100%;
@@ -50,19 +50,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #0a0f1c;
-    }
-
-    /* خلفية مموهة خفيفة لنفس الصورة لملء الفراغ العمودي بأناقة */
-    .top-bg::before {
-      content: "";
-      position: absolute;
-      inset: -20px;
-      background-image: var(--bg-url);
-      background-size: cover;
-      background-position: center;
-      filter: blur(22px) brightness(0.45);
-      z-index: 0;
+      background: var(--bg);
     }
 
     .top-bg img {
@@ -75,12 +63,28 @@
       display: block;
     }
 
+    .top-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(5, 7, 12, 0.72) 0%,
+        rgba(5, 7, 12, 0.08) 18%,
+        rgba(5, 7, 12, 0.0) 62%,
+        rgba(5, 7, 12, 0.88) 88%,
+        #05070c 100%
+      );
+    }
+
     /* أيقونة الدخول المستطيلة في الوسط تماماً */
     .bottom-area {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       width: 100%;
-      padding: 14px 20px 26px;
+      padding: 12px 20px 26px;
       background: var(--bg);
       display: flex;
       justify-content: center;
@@ -95,21 +99,21 @@
       border: 2px solid rgba(245, 197, 66, 0.85);
       border-radius: 22px;
       padding: 0;
-      background: #0b0f19;
+      background: #05070c;
       overflow: hidden;
       cursor: pointer;
       display: block;
       box-shadow:
         0 0 18px rgba(245, 197, 66, 0.38),
         0 0 36px rgba(245, 197, 66, 0.18),
-        0 10px 24px rgba(0, 0, 0, 0.45);
+        0 10px 24px rgba(0, 0, 0, 0.65);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .enter-banner:active {
       transform: scale(0.97);
       box-shadow:
         0 0 26px rgba(245, 197, 66, 0.55),
-        0 6px 16px rgba(0, 0, 0, 0.5);
+        0 6px 16px rgba(0, 0, 0, 0.7);
     }
 
     .enter-banner img {
@@ -127,7 +131,7 @@
     .auth-modal {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(5, 7, 12, 0.82);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -264,7 +268,7 @@
 </head>
 <body>
   <div class="home-screen">
-    <div class="top-bg" id="top-bg">
+    <div class="top-bg">
       <img id="bg-img" alt="خلفية التمرين" />
     </div>
 
@@ -330,9 +334,7 @@
   </div>
 
   <script>
-    const bgSrc = encodeURI("assets/ali.jpg");
-    document.getElementById("bg-img").src = bgSrc;
-    document.getElementById("top-bg").style.setProperty("--bg-url", `url("${bgSrc}")`);
+    document.getElementById("bg-img").src = encodeURI("assets/ali.jpg");
     document.getElementById("enter-img").src = encodeURI("assets/coach-ali.jpg");
 
     const ACCOUNT_KEY = "fitness_user_account";
