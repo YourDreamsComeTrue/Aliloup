@@ -9,10 +9,8 @@
       --bg: #0b0f19;
       --surface: #121826;
       --card: #182032;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --text: #f5c542;
       --gold: #f5c542;
-      --accent: #2563eb;
       --border: rgba(245, 197, 66, 0.28);
     }
 
@@ -73,21 +71,36 @@
       gap: 10px;
     }
 
-    .back-btn {
-      border: 1px solid rgba(255, 255, 255, 0.14);
+    /* أيقونة العودة: رأس سهم فقط داخل دائرة */
+    .back-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
       background: var(--card);
-      color: var(--text);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       text-decoration: none;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .back-circle:active { transform: scale(0.95); }
+    .back-circle:hover { border-color: var(--gold); }
+    .back-circle svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .page-title {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: var(--gold);
     }
@@ -102,49 +115,40 @@
       width: 100%;
       border: 1.5px solid var(--border);
       background: var(--card);
-      color: var(--text);
+      color: var(--gold);
       border-radius: 18px;
-      padding: 18px 16px;
+      padding: 20px 18px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       cursor: pointer;
       text-align: right;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
     .prog-card:active { transform: scale(0.98); }
     .prog-card:hover { border-color: var(--gold); }
-    .prog-title { font-size: 1.12rem; font-weight: 800; }
-    .prog-arrow { color: var(--gold); font-size: 1.2rem; font-weight: 800; }
+    .prog-title { font-size: 1.15rem; font-weight: 800; color: var(--gold); }
 
     /* عرض تفاصيل البرنامج المختار */
     .detail-view { display: none; flex-direction: column; gap: 12px; }
     .detail-view.active { display: flex; }
 
     .choice-card {
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border: 1.5px solid var(--border);
       background: var(--card);
-      color: var(--text);
+      color: var(--gold);
       border-radius: 18px;
-      padding: 18px 16px;
+      padding: 20px 18px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       cursor: pointer;
       text-align: right;
       transition: border-color 0.15s ease, transform 0.12s ease;
     }
     .choice-card:active { transform: scale(0.98); }
     .choice-card:hover { border-color: var(--gold); }
-    .choice-title { font-size: 1.05rem; font-weight: 800; }
-    .choice-tag {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(245, 197, 66, 0.14);
-      color: var(--gold);
-      font-weight: 700;
-    }
+    .choice-title { font-size: 1.1rem; font-weight: 800; color: var(--gold); }
 
     /* لوحة البرنامج الغذائي */
     .nutrition-box {
@@ -162,9 +166,9 @@
       background: rgba(11, 15, 25, 0.65);
       border-radius: 12px;
       padding: 12px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       line-height: 1.6;
-      color: var(--text);
+      color: var(--gold);
     }
     .meal-item strong { color: var(--gold); display: block; margin-bottom: 2px; }
   </style>
@@ -181,23 +185,24 @@
       <section id="list-view">
         <div class="nav-row" style="margin-bottom: 12px;">
           <h1 class="page-title">البرامج</h1>
-          <a href="ali.html" class="back-btn">→ الرئيسية</a>
+          <a href="ali.html" class="back-circle" aria-label="العودة إلى الرئيسية">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="15 6 9 12 15 18"></polyline>
+            </svg>
+          </a>
         </div>
 
         <div class="programs-grid">
           <button type="button" class="prog-card" onclick="openProgram(1)">
             <span class="prog-title">برنامج 1</span>
-            <span class="prog-arrow">←</span>
           </button>
 
           <button type="button" class="prog-card" onclick="openProgram(2)">
             <span class="prog-title">برنامج 2</span>
-            <span class="prog-arrow">←</span>
           </button>
 
           <button type="button" class="prog-card" onclick="openProgram(3)">
             <span class="prog-title">برنامج 3</span>
-            <span class="prog-arrow">←</span>
           </button>
         </div>
       </section>
@@ -206,17 +211,19 @@
       <section class="detail-view" id="detail-view">
         <div class="nav-row">
           <h2 class="page-title" id="selected-program-title">برنامج 1</h2>
-          <button type="button" class="back-btn" onclick="backToPrograms()">→ البرامج</button>
+          <button type="button" class="back-circle" onclick="backToPrograms()" aria-label="العودة إلى البرامج">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="15 6 9 12 15 18"></polyline>
+            </svg>
+          </button>
         </div>
 
         <button type="button" class="choice-card" onclick="toggleNutrition()">
           <span class="choice-title">برنامج غذائي</span>
-          <span class="choice-tag">عرض</span>
         </button>
 
         <button type="button" class="choice-card" onclick="openSportsProgram()">
           <span class="choice-title">برنامج رياضي</span>
-          <span class="choice-tag">فتح</span>
         </button>
 
         <div class="nutrition-box" id="nutrition-box">
