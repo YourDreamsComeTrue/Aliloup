@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البرنامج الغذائي</title>
+  <style>
+    :root {
+      --bg: #05070c;
+      --surface: #0e131f;
+      --card: #151c2c;
+      --gold: #f5c542;
+      --gold-soft: rgba(245, 197, 66, 0.16);
+      --done: #10b981;
+      --done-soft: rgba(16, 185, 129, 0.18);
+      --border: rgba(245, 197, 66, 0.28);
+      --text: #f5c542;
+      --muted: #d1d5db;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100dvh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 36px;
+    }
+
+    /* الإطار العلوي الرقيق الممتد */
+    .top-brand-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      width: 100%;
+      height: 92px;
+      padding: 6px 14px;
+      background: #05070c;
+      border-bottom: 1.5px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .top-brand-bar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    .content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .back-circle svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .stats-box {
+      text-align: left;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.5;
+    }
+
+    .page-title {
+      margin: 4px 0 2px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .prog-badge {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .meal-section {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .meal-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--gold);
+      border-bottom: 1px solid rgba(245, 197, 66, 0.16);
+      padding-bottom: 8px;
+    }
+
+    .food-block {
+      background: rgba(5, 7, 12, 0.55);
+      border: 1px solid rgba(245, 197, 66, 0.14);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .food-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .food-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .food-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* شريط 30 يوماً أفقي تحت كل طعام */
+    .days-30-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: thin;
+    }
+
+    .day-pill {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .day-pill:active { transform: scale(0.92); }
+    .day-pill.eaten {
+      background: var(--done-soft);
+      border-color: var(--done);
+      color: #6ee7b7;
+    }
+
+    .note-box {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.6;
+    }
+
+    .supplements-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--gold);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-brand-bar">
+      <img src="assets/coach-ali.jpg" alt="Coach Ali Athletics" />
+    </header>
+
+    <main class="content">
+      <div class="header-row">
+        <a href="programmes.html" class="back-circle" aria-label="العودة إلى البرامج">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="15 6 9 12 15 18"></polyline>
+          </svg>
+        </a>
+
+        <div class="stats-box" id="stats-box">
+          <div>الوزن: 64.5 كغ</div>
+          <div>الطول: 151 سم</div>
+        </div>
+      </div>
+
+      <h1 class="page-title">البرنامج الغذائي</h1>
+      <div class="prog-badge" id="prog-badge">برنامج 1 • 30 يوماً</div>
+
+      <div id="meals-container"></div>
+
+      <div class="note-box" id="oil-note">
+        يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم
+      </div>
+
+      <section class="meal-section">
+        <h2 class="meal-title" style="text-align:center;">المكملات الغذائية والفيتامينات المطلوب تناولها :</h2>
+        <div class="supplements-list" id="supplements-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const TOTAL_DAYS = 30;
+    const params = new URLSearchParams(window.location.search);
+    const progId = ["1", "2", "3"].includes(params.get("prog")) ? params.get("prog") : "1";
+
+    const PLANS = {
+      "1": {
+        label: "برنامج 1",
+        stats: ["الوزن: 64.5 كغ", "الطول: 151 سم"],
+        meals: [
+          {
+            id: "m1",
+            title: "الوجبة 1: الفطور",
+            items: [
+              { id: "m1_eggs", text: "3 بيض مسلوق" },
+              { id: "m1_toast", text: "قطعة توست القمح الكامل" },
+              { id: "m1_cucumber", text: "نصف حبة خيار" },
+              { id: "m1_cheese", text: "قطعة صغيرة من الجبن الطبيعي" }
+            ]
+          },
+          {
+            id: "m2",
+            title: "الوجبة 2: الغداء",
+            items: [
+              { id: "m2_escalope", text: "200 غ اسكالوب" },
+              { id: "m2_rice", text: "50 غ ارز" },
+              { id: "m2_veggies", text: "100 غ خضار" },
+              { id: "m2_prep", text: "(طريقة التحضير اختياري ابدعي في اكلك الصحي)" }
+            ]
+          },
+          {
+            id: "m3",
+            title: "الوجبة 3: سناك",
+            items: [
+              { id: "m3_fruit", text: "1 فاكهة موسمية" }
+            ]
+          },
+          {
+            id: "m4",
+            title: "الوجبة 4: العشاء",
+            items: [
+              { id: "m4_potato", text: "200 غ بطاطا" },
+              { id: "m4_meat", text: "150 غ لحم" },
+              { id: "m4_salad", text: "100 غ سلطة" }
+            ]
+          }
+        ],
+        oilNote: "يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم",
+        supplements: [
+          "صباح فيتامين س + ف دال",
+          "حبة او سكوب الكارنتين قبل الحصة التدريبية",
+          "بعد وجبة الغداء حبة من اوميغا 3",
+          "في المساء حبة من الماغنسيوم + زنك"
+        ]
+      },
+      "2": {
+        label: "برنامج 2",
+        stats: ["الوزن: 70 كغ", "الطول: 165 سم"],
+        meals: [
+          {
+            id: "m1",
+            title: "الوجبة 1: الفطور",
+            items: [
+              { id: "m1_eggs", text: "4 بيض مسلوق" },
+              { id: "m1_oats", text: "60 غ شوفان" },
+              { id: "m1_fruit", text: "حبة فاكهة" }
+            ]
+          },
+          {
+            id: "m2",
+            title: "الوجبة 2: الغداء",
+            items: [
+              { id: "m2_chicken", text: "220 غ صدر دجاج" },
+              { id: "m2_rice", text: "100 غ ارز" },
+              { id: "m2_veggies", text: "120 غ خضار" }
+            ]
+          },
+          {
+            id: "m3",
+            title: "الوجبة 3: سناك",
+            items: [
+              { id: "m3_yogurt", text: "علبة زبادي طبيعي + مكسرات" }
+            ]
+          },
+          {
+            id: "m4",
+            title: "الوجبة 4: العشاء",
+            items: [
+              { id: "m4_fish", text: "200 غ سمك أو لحم" },
+              { id: "m4_potato", text: "180 غ بطاطا" },
+              { id: "m4_salad", text: "سلطة ورقية" }
+            ]
+          }
+        ],
+        oilNote: "يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم",
+        supplements: [
+          "صباح فيتامين س + ف دال",
+          "بعد وجبة الغداء حبة من اوميغا 3",
+          "في المساء حبة من الماغنسيوم + زنك"
+        ]
+      },
+      "3": {
+        label: "برنامج 3",
+        stats: ["الوزن: 75 كغ", "الطول: 172 سم"],
+        meals: [
+          {
+            id: "m1",
+            title: "الوجبة 1: الفطور",
+            items: [
+              { id: "m1_eggs", text: "4 بيض + بياض بيضة" },
+              { id: "m1_toast", text: "قطعتان توست قمح كامل" }
+            ]
+          },
+          {
+            id: "m2",
+            title: "الوجبة 2: الغداء",
+            items: [
+              { id: "m2_meat", text: "250 غ لحم أو دجاج" },
+              { id: "m2_rice", text: "120 غ ارز" },
+              { id: "m2_veggies", text: "150 غ خضار" }
+            ]
+          },
+          {
+            id: "m3",
+            title: "الوجبة 3: سناك",
+            items: [
+              { id: "m3_fruit", text: "فاكهة موسمية + حفنة لوز" }
+            ]
+          },
+          {
+            id: "m4",
+            title: "الوجبة 4: العشاء",
+            items: [
+              { id: "m4_dinner", text: "200 غ بطاطا + 180 غ بروتين + سلطة" }
+            ]
+          }
+        ],
+        oilNote: "يجب استهلاك ملعقة كبيرة واحدة فقط من زيت الزيتون في اليوم",
+        supplements: [
+          "صباح فيتامين س + ف دال",
+          "بعد وجبة الغداء حبة من اوميغا 3",
+          "في المساء حبة من الماغنسيوم + زنك"
+        ]
+      }
+    };
+
+    const STORAGE_KEY = `nutrition_30days_prog_${progId}`;
+    let eatenState = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(eatenState));
+    }
+
+    function toggleDay(itemId, dayNum) {
+      if (!Array.isArray(eatenState[itemId])) eatenState[itemId] = [];
+      const idx = eatenState[itemId].indexOf(dayNum);
+      if (idx >= 0) {
+        eatenState[itemId].splice(idx, 1);
+      } else {
+        eatenState[itemId].push(dayNum);
+      }
+      saveState();
+      render();
+    }
+
+    function render() {
+      const plan = PLANS[progId];
+      document.getElementById("prog-badge").textContent = `${plan.label} • 30 يوماً`;
+      document.getElementById("stats-box").innerHTML = plan.stats.map(s => `<div>${s}</div>`).join("");
+      document.getElementById("oil-note").textContent = plan.oilNote;
+      document.getElementById("supplements-list").innerHTML = plan.supplements.map(s => `<div>${s}</div>`).join("");
+
+      const container = document.getElementById("meals-container");
+      container.innerHTML = "";
+
+      plan.meals.forEach(meal => {
+        const sec = document.createElement("section");
+        sec.className = "meal-section";
+
+        const h2 = document.createElement("h2");
+        h2.className = "meal-title";
+        h2.textContent = meal.title;
+        sec.appendChild(h2);
+
+        meal.items.forEach(item => {
+          const days = Array.isArray(eatenState[item.id]) ? eatenState[item.id] : [];
+
+          const block = document.createElement("div");
+          block.className = "food-block";
+
+          const header = document.createElement("div");
+          header.className = "food-header";
+          header.innerHTML = `
+            <span class="food-name">• ${item.text}</span>
+            <span class="food-count">${days.length} / ${TOTAL_DAYS}</span>
+          `;
+          block.appendChild(header);
+
+          const scroll = document.createElement("div");
+          scroll.className = "days-30-scroll";
+
+          for (let d = 1; d <= TOTAL_DAYS; d++) {
+            const pill = document.createElement("button");
+            pill.type = "button";
+            const isEaten = days.includes(d);
+            pill.className = isEaten ? "day-pill eaten" : "day-pill";
+            pill.textContent = isEaten ? "✓" : String(d);
+            pill.title = `اليوم ${d}`;
+            pill.onclick = () => toggleDay(item.id, d);
+            scroll.appendChild(pill);
+          }
+
+          block.appendChild(scroll);
+          sec.appendChild(block);
+        });
+
+        container.appendChild(sec);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
