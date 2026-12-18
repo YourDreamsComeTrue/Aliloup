@@ -1,1 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البرامج</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #121826;
+      --card: #182032;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #f5c542;
+      --accent: #2563eb;
+      --border: rgba(245, 197, 66, 0.28);
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100dvh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* الإطار العلوي الرقيق الممتد لجميع الشاشات */
+    .top-brand-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      width: 100%;
+      height: 56px;
+      background: #05070c;
+      border-bottom: 1.5px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .top-brand-bar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .programs-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prog-card {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: right;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .prog-card:active { transform: scale(0.98); }
+    .prog-card:hover { border-color: var(--gold); }
+    .prog-title { font-size: 1.12rem; font-weight: 800; }
+    .prog-arrow { color: var(--gold); font-size: 1.2rem; font-weight: 800; }
+
+    /* عرض تفاصيل البرنامج المختار */
+    .detail-view { display: none; flex-direction: column; gap: 12px; }
+    .detail-view.active { display: flex; }
+
+    .choice-card {
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: right;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .choice-card:active { transform: scale(0.98); }
+    .choice-card:hover { border-color: var(--gold); }
+    .choice-title { font-size: 1.05rem; font-weight: 800; }
+    .choice-tag {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 197, 66, 0.14);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* لوحة البرنامج الغذائي */
+    .nutrition-box {
+      display: none;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      gap: 10px;
+      flex-direction: column;
+    }
+    .nutrition-box.active { display: flex; }
+    .nutrition-box h3 { margin: 0; font-size: 1rem; color: var(--gold); }
+    .meal-item {
+      background: rgba(11, 15, 25, 0.65);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .meal-item strong { color: var(--gold); display: block; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الإطار العلوي الرقيق الممتد -->
+    <header class="top-brand-bar">
+      <img src="assets/coach-ali.jpg" alt="Coach Ali Athletics" />
+    </header>
+
+    <main class="content">
+      <!-- شاشة قائمة البرامج -->
+      <section id="list-view">
+        <div class="nav-row" style="margin-bottom: 12px;">
+          <h1 class="page-title">البرامج</h1>
+          <a href="ali.html" class="back-btn">→ الرئيسية</a>
+        </div>
+
+        <div class="programs-grid">
+          <button type="button" class="prog-card" onclick="openProgram(1)">
+            <span class="prog-title">برنامج 1</span>
+            <span class="prog-arrow">←</span>
+          </button>
+
+          <button type="button" class="prog-card" onclick="openProgram(2)">
+            <span class="prog-title">برنامج 2</span>
+            <span class="prog-arrow">←</span>
+          </button>
+
+          <button type="button" class="prog-card" onclick="openProgram(3)">
+            <span class="prog-title">برنامج 3</span>
+            <span class="prog-arrow">←</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- شاشة داخل البرنامج المختار -->
+      <section class="detail-view" id="detail-view">
+        <div class="nav-row">
+          <h2 class="page-title" id="selected-program-title">برنامج 1</h2>
+          <button type="button" class="back-btn" onclick="backToPrograms()">→ البرامج</button>
+        </div>
+
+        <button type="button" class="choice-card" onclick="toggleNutrition()">
+          <span class="choice-title">برنامج غذائي</span>
+          <span class="choice-tag">عرض</span>
+        </button>
+
+        <button type="button" class="choice-card" onclick="openSportsProgram()">
+          <span class="choice-title">برنامج رياضي</span>
+          <span class="choice-tag">فتح</span>
+        </button>
+
+        <div class="nutrition-box" id="nutrition-box">
+          <h3 id="nutrition-heading">تفاصيل البرنامج الغذائي</h3>
+          <div id="nutrition-meals"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const PROGRAMS_DATA = {
+      1: {
+        name: "برنامج 1",
+        meals: [
+          { title: "الوجبة 1", text: "مصدر بروتين نظيف + كربوهيدرات معقدة + خضار." },
+          { title: "الوجبة 2", text: "وجبة متوازنة قبل أو بعد التمرين مع شرب ماء كافٍ." },
+          { title: "الوجبة 3", text: "بروتين خفيف + دهون صحية + ألياف." }
+        ]
+      },
+      2: {
+        name: "برنامج 2",
+        meals: [
+          { title: "الوجبة 1", text: "بروتين مرتفع + حبوب كاملة لدعم الطاقة." },
+          { title: "الوجبة 2", text: "وجبة استشفاء غنية بالبروتين والنشويات." },
+          { title: "الوجبة 3", text: "عشاء خفيف متوازن لدعم النوم والاستشفاء." }
+        ]
+      },
+      3: {
+        name: "برنامج 3",
+        meals: [
+          { title: "الوجبة 1", text: "إفطار مشبع بالبروتين مع حصة فاكهة." },
+          { title: "الوجبة 2", text: "وجبة رئيسية متكاملة حسب هدف اليوم." },
+          { title: "الوجبة 3", text: "وجبة خفيفة قبل النوم بدون سكريات مضافة." }
+        ]
+      }
+    };
+
+    let activeProgramId = 1;
+
+    function openProgram(id) {
+      activeProgramId = id;
+      const prog = PROGRAMS_DATA[id];
+      document.getElementById("selected-program-title").textContent = prog.name;
+      document.getElementById("nutrition-heading").textContent = `البرنامج الغذائي — ${prog.name}`;
+
+      const mealsContainer = document.getElementById("nutrition-meals");
+      mealsContainer.innerHTML = prog.meals
+        .map(m => `<div class="meal-item"><strong>${m.title}</strong>${m.text}</div>`)
+        .join("");
+
+      document.getElementById("nutrition-box").classList.remove("active");
+      document.getElementById("list-view").style.display = "none";
+      document.getElementById("detail-view").classList.add("active");
+    }
+
+    function backToPrograms() {
+      document.getElementById("detail-view").classList.remove("active");
+      document.getElementById("list-view").style.display = "block";
+    }
+
+    function toggleNutrition() {
+      document.getElementById("nutrition-box").classList.toggle("active");
+    }
+
+    function openSportsProgram() {
+      window.location.href = `fitness.html?prog=${activeProgramId}`;
+    }
+  </script>
+</body>
+</html>
 
